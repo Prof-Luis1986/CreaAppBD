@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía + Practicario | Lista de Tareas (Sin Firebase / Con Firebase)</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#22c55e;
+      --accent2:#60a5fa;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --border:rgba(148,163,184,.18);
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(96,165,250,.18), transparent 60%),
+                  radial-gradient(900px 500px at 80% 10%, rgba(34,197,94,.15), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    header{padding:28px 16px 12px; max-width:980px; margin:0 auto;}
+    h1{margin:0; font-size:28px;}
+    .subtitle{margin:8px 0 0; color:var(--muted); max-width:98ch;}
+    main{max-width:980px; margin:0 auto; padding:12px 16px 44px; display:grid; gap:14px;}
+    .card{
+      background: rgba(17,24,39,.72);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:16px 16px 0;
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+    }
+    .bd{padding:16px;}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; padding:14px 16px 0;}
+    .tab{
+      border:1px solid var(--border);
+      background: rgba(15,23,42,.45);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:14px;
+    }
+    .tab[aria-selected="true"]{
+      border-color: rgba(34,197,94,.45);
+      background: rgba(34,197,94,.10);
+      color: #d1fae5;
+    }
+    h2{margin:6px 0 10px; font-size:20px}
+    h3{margin:14px 0 8px; font-size:16px}
+    h4{margin:12px 0 6px; font-size:14px}
+    .mini{color:var(--muted); font-size:13px;}
+    ul{margin:8px 0 0 18px}
+    ol{margin:8px 0 0 18px}
+    li{margin:6px 0}
+    code{font-family:var(--mono); font-size: 0.95em;}
+    .callout{
+      border:1px solid var(--border);
+      border-left:4px solid rgba(96,165,250,.7);
+      background: rgba(96,165,250,.07);
+      border-radius: 12px;
+      padding:12px;
+      margin-top:10px;
+    }
+    .callout.warn{
+      border-left-color: rgba(245,158,11,.8);
+      background: rgba(245,158,11,.08);
+    }
+    .callout.danger{
+      border-left-color: rgba(239,68,68,.8);
+      background: rgba(239,68,68,.08);
+    }
+    details{
+      border:1px solid var(--border);
+      background: rgba(15,23,42,.35);
+      border-radius: 12px;
+      padding:10px;
+      margin-top:10px;
+    }
+    summary{cursor:pointer; font-weight:900;}
+    pre.code{
+      margin:10px 0 0;
+      border:1px solid var(--border);
+      background: rgba(2,6,23,.6);
+      border-radius: 12px;
+      padding:12px;
+      overflow:auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+    .grid2{display:grid; grid-template-columns:1fr; gap:12px;}
+    @media (min-width:900px){ .grid2{grid-template-columns:1fr 1fr;} }
+    .hide{display:none}
+    footer{max-width:980px; margin:0 auto; padding:0 16px 28px; color:var(--muted); font-size:13px;}
+
+    /* Preguntas de comprensión */
+    .q{
+      border:1px solid var(--border);
+      background: rgba(15,23,42,.35);
+      border-radius: 12px;
+      padding:12px;
+      margin-top:10px;
+    }
+    .q label{
+      display:block;
+      margin:10px 0 6px;
+      font-weight:800;
+      color:#cbd5e1;
+    }
+    .q textarea{
+      width:100%;
+      min-height:72px;
+      resize:vertical;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(2,6,23,.55);
+      color: var(--text);
+      padding:10px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .q .hint{color:var(--muted); font-size:12px; margin-top:6px;}
+    .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+    .ghost{
+      border:1px solid var(--border);
+      background: rgba(15,23,42,.35);
+      color: var(--text);
+      padding:8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+    }
+    .ghost:hover{filter:brightness(1.08)}
+    .pill{
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background: rgba(15,23,42,.35);
+    }
+    .kpi{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+    .kpi .pill strong{color:#e2e8f0}
+    .toplinks{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+    .toplinks a{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(15,23,42,.35);
+      color: var(--text);
+      text-decoration:none;
+      font-weight:800;
+      font-size:13px;
+    }
+    .toplinks a:hover{filter:brightness(1.08)}
+    @media print{
+      body{background:white; color:black}
+      .card{box-shadow:none}
+      .tab, .toplinks a, .ghost{display:none}
+      pre.code{background:#f4f4f4; color:#111}
+      .callout, details, .q{border-color:#ddd}
+      details{background:#fff}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Guía de Trabajo + Practicario (Consulta del Alumno)</h1>
+    <p class="subtitle">
+      Proyecto: <b>Lista de Tareas Web</b> con <b>HTML, CSS y JavaScript</b>.
+      Trabajarás dos versiones: <b>Versión A (sin Firebase)</b> para entender la lógica y el DOM,
+      y luego <b>Versión B (con Firebase/Firestore)</b> para guardar datos en la nube (persistencia).
+      Incluye: pasos, preguntas de comprensión y códigos completos.
+    </p>
+
+    <div class="kpi">
+      <span class="pill"><strong>Entrega sugerida:</strong> capturas + código</span>
+      <span class="pill"><strong>Modo:</strong> consulta del alumno</span>
+      <span class="pill"><strong>Firebase:</strong> Firestore</span>
+    </div>
+
+    <div class="toplinks">
+      <a href="#versionA">🟦 Ir a Versión A</a>
+      <a href="#versionB">🟪 Ir a Versión B</a>
+      <a href="#preguntasFinales">🧠 Preguntas finales</a>
+      <a href="javascript:window.print()">🖨️ Imprimir / Guardar PDF</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== CARD: TABS ===================== -->
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="Versiones del proyecto">
+        <button class="tab" id="tab-local" role="tab" aria-selected="true" aria-controls="panel-local">🟦 Versión A: Sin Firebase</button>
+        <button class="tab" id="tab-fb" role="tab" aria-selected="false" aria-controls="panel-fb">🟪 Versión B: Con Firebase</button>
+      </div>
+
+      <!-- ===================== PANEL A ===================== -->
+      <div class="bd" id="panel-local" role="tabpanel" aria-labelledby="tab-local">
+        <a id="versionA"></a>
+        <h2>🟦 Versión A — SIN Firebase (Local)</h2>
+        <p class="mini">
+          En esta versión aprenderás: estructura HTML, estilos con CSS, eventos y manipulación del DOM con JavaScript.
+          <b>Las tareas se pierden al recargar</b> (no hay base de datos).
+        </p>
+
+        <div class="grid2">
+          <div>
+            <h3>🎯 Guía de trabajo (pasos)</h3>
+            <ol>
+              <li>Crea una carpeta llamada <b>lista-tareas</b>.</li>
+              <li>Crea 3 archivos: <code>index.html</code>, <code>styles.css</code>, <code>app.js</code>.</li>
+              <li>Pega el código base (abajo) en cada archivo.</li>
+              <li>Prueba:
+                <ul>
+                  <li>Agrega tareas con el botón <b>Agregar</b>.</li>
+                  <li>Agrega tareas presionando <b>Enter</b>.</li>
+                  <li>Elimina tareas con el botón <b>Eliminar</b>.</li>
+                </ul>
+              </li>
+              <li>Toma capturas para evidencias.</li>
+            </ol>
+
+            <div class="callout">
+              <b>Idea clave:</b> aquí “guardar” significa solo mostrar en pantalla. No existe una base de datos todavía.
+            </div>
+          </div>
+
+          <div>
+            <h3>🧪 Practicario (actividades)</h3>
+            <ul>
+              <li><b>P1:</b> Agrega 5 tareas distintas y toma captura.</li>
+              <li><b>P2:</b> Elimina 2 tareas y toma captura.</li>
+              <li><b>P3:</b> Cambia el texto “Eliminar” por “❌” (solo interfaz).</li>
+              <li><b>P4 (Reto):</b> Si el input está vacío, muestra un <code>alert</code> y no agregues la tarea.</li>
+            </ul>
+
+            <div class="callout.warn">
+              <b>Observa:</b> recarga la página. ¿Qué pasa con la lista? Esto te prepara para entender la persistencia en Firebase.
+            </div>
+          </div>
+        </div>
+
+        <!-- Preguntas comprensión A -->
+        <div class="q">
+          <h3>🧠 Preguntas de comprensión — Versión A</h3>
+
+          <label>1) ¿Qué archivo define la estructura de la app y qué elementos contiene?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+          <div class="hint">Pista: input, botón, lista (ul), id de cada elemento.</div>
+
+          <label>2) ¿Qué hace la función <code>renderTask(text)</code>?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>3) ¿Qué eventos se usan para agregar tareas? (menciona elemento + evento)</label>
+          <textarea placeholder="Respuesta..."></textarea>
+          <div class="hint">Ejemplo: botón + click / input + keydown (Enter).</div>
+
+          <label>4) ¿Por qué las tareas se pierden al recargar la página?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>5) Explica brevemente qué es el DOM y por qué lo manipulamos aquí.</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <div class="btnrow">
+            <button class="ghost" onclick="alert('Tip: copia tus respuestas a tu cuaderno digital o Classroom antes de cerrar.')">💾 Recordatorio</button>
+          </div>
+        </div>
+
+        <!-- CÓDIGOS A -->
+        <details>
+          <summary>📄 CÓDIGO (Versión A) — index.html</summary>
+          <pre class="code">&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;Lista de Tareas&lt;/title&gt;
+  &lt;link rel="stylesheet" href="styles.css" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;main class="app"&gt;
+    &lt;h1&gt;📋 Lista de Tareas&lt;/h1&gt;
+
+    &lt;section class="input-area"&gt;
+      &lt;input id="taskInput" type="text" placeholder="Escribe una tarea..." /&gt;
+      &lt;button id="addBtn"&gt;Agregar&lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;ul id="taskList" class="task-list"&gt;&lt;/ul&gt;
+  &lt;/main&gt;
+
+  &lt;!-- ✅ JS normal (sin Firebase) --&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </details>
+
+        <details>
+          <summary>🎨 CÓDIGO (Versión A) — styles.css</summary>
+          <pre class="code">* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+
+.app {
+  background: white;
+  width: min(520px, 92vw);
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+h1 { margin: 0 0 16px; }
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+}
+
+button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #333;
+  color: white;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.delete-btn {
+  background: #e74c3c;
+}</pre>
+        </details>
+
+        <details>
+          <summary>⚙️ CÓDIGO (Versión A) — app.js</summary>
+          <pre class="code">const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
+
+function renderTask(text) {
+  const li = document.createElement("li");
+
+  const span = document.createElement("span");
+  span.textContent = text;
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "Eliminar"; // (Práctica 3: cámbialo por "❌")
+  delBtn.className = "delete-btn";
+  delBtn.addEventListener("click", () => li.remove());
+
+  li.appendChild(span);
+  li.appendChild(delBtn);
+  taskList.appendChild(li);
+}
+
+function addTaskLocal() {
+  const text = taskInput.value.trim();
+
+  // (Reto P4: si está vacío, muestra alert)
+  if (!text) return;
+
+  renderTask(text);
+  taskInput.value = "";
+  taskInput.focus();
+}
+
+addBtn.addEventListener("click", addTaskLocal);
+
+// Agregar con Enter
+taskInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") addTaskLocal();
+});</pre>
+        </details>
+      </div>
+
+      <!-- ===================== PANEL B ===================== -->
+      <div class="bd hide" id="panel-fb" role="tabpanel" aria-labelledby="tab-fb">
+        <a id="versionB"></a>
+        <h2>🟪 Versión B — CON Firebase (Firestore)</h2>
+        <p class="mini">
+          En esta versión tus tareas se guardan en la nube con Cloud Firestore.
+          Ventaja: al recargar la página, las tareas siguen disponibles (persistencia).
+        </p>
+
+        <div class="grid2">
+          <div>
+            <h3>🎯 Guía de trabajo (pasos)</h3>
+            <ol>
+              <li>Crea un proyecto en Firebase Console.</li>
+              <li>Agrega una <b>App Web</b> (icono <code>&lt;/&gt;</code>) y copia el <code>firebaseConfig</code>.</li>
+              <li>Habilita <b>Cloud Firestore</b> (modo prueba para la práctica).</li>
+              <li>En tu <code>index.html</code> cambia la carga de JS a módulo: <code>type="module"</code>.</li>
+              <li>Reemplaza tu <code>app.js</code> por el código de Firebase (abajo).</li>
+              <li>Prueba: agrega, recarga, elimina y verifica en Firestore.</li>
+            </ol>
+
+            <div class="callout.warn">
+              <b>Regla de oro:</b> si usas <code>import { ... }</code>, entonces debes cargar <code>app.js</code> con:
+              <code>&lt;script type="module" src="app.js"&gt;</code>
+            </div>
+          </div>
+
+          <div>
+            <h3>🧪 Practicario (actividades)</h3>
+            <ul>
+              <li><b>P1:</b> Agrega 3 tareas, recarga y confirma que siguen ahí.</li>
+              <li><b>P2:</b> En Firebase Console → Firestore, localiza la colección <code>tasks</code>.</li>
+              <li><b>P3:</b> Elimina una tarea desde la app y confirma que se elimina en Firestore.</li>
+              <li><b>Reto:</b> agrega un campo <code>completed: false</code> al guardar (lo usaremos después para checkbox).</li>
+            </ul>
+
+            <div class="callout">
+              <b>Consejo:</b> usa Live Server (VS Code). Evita abrir con doble click si te falla algo.
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== FIREBASE PASO A PASO ===================== -->
+        <section class="q">
+          <h3>☁️ Cómo crear la base de datos en Firebase y conectarla a tu app</h3>
+
+          <h4>1) Crear proyecto en Firebase</h4>
+          <ol>
+            <li>Entra a Firebase Console.</li>
+            <li>Clic en <b>Agregar proyecto</b>.</li>
+            <li>Nombre sugerido: <code>lista-tareas</code> (puede ser otro).</li>
+            <li>Google Analytics: puedes dejarlo <b>desactivado</b> para esta práctica.</li>
+            <li>Finaliza la creación del proyecto.</li>
+          </ol>
+
+          <h4>2) Agregar la App Web (icono &lt;/&gt;)</h4>
+          <p class="mini">Esto genera la configuración para que tu página web se conecte al proyecto Firebase.</p>
+          <ol>
+            <li>Dentro del proyecto, elige <b>Agregar app</b> → icono <b>Web</b> (<code>&lt;/&gt;</code>).</li>
+            <li>Nombre de la app: <code>lista-tareas-web</code>.</li>
+            <li>Firebase te mostrará un bloque <b>firebaseConfig</b>. <b>Cópialo</b> (lo pegarás en tu <code>app.js</code>).</li>
+          </ol>
+
+          <div class="callout warn">
+            <b>Clave:</b> El <code>firebaseConfig</code> no es una contraseña.
+            Es la configuración para apuntar tu app web a tu proyecto Firebase.
+          </div>
+
+          <h4>3) Crear la base de datos (Cloud Firestore)</h4>
+          <ol>
+            <li>Menú izquierdo → <b>Firestore Database</b>.</li>
+            <li>Clic en <b>Create database</b> (Crear base de datos).</li>
+            <li>Elige <b>Start in test mode</b> (modo prueba) para la práctica.</li>
+            <li>Selecciona una región (la sugerida está bien) y finaliza.</li>
+          </ol>
+
+          <h4>4) ¿Tengo que crear la colección “tasks”?</h4>
+          <ul>
+            <li><b>No es obligatorio.</b> Cuando tu app guarde la primera tarea, Firestore crea la colección automáticamente.</li>
+            <li>Si tu docente lo pide, puedes crearla manual: Firestore → Data → <b>Start collection</b> → nombre <code>tasks</code>.</li>
+          </ul>
+
+          <h4>5) Reglas (modo práctica)</h4>
+          <p class="mini">
+            Si te sale un error de permisos (“Missing or insufficient permissions”), revisa Firestore → Rules.
+            Para prácticas se usa modo prueba temporal. Luego se asegura.
+          </p>
+
+          <h4>6) Conectar Firebase a tu proyecto web (cambios exactos)</h4>
+          <div class="callout">
+            <b>Cambio 1 (HTML):</b> el JS se carga como módulo.
+          </div>
+
+          <pre class="code">&lt;!-- ANTES (local) --&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;
+
+&lt;!-- DESPUÉS (Firebase) --&gt;
+&lt;script type="module" src="app.js"&gt;&lt;/script&gt;</pre>
+
+          <div class="callout">
+            <b>Cambio 2 (app.js):</b> agregas imports + config + inicialización de Firestore.
+          </div>
+
+          <pre class="code">import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig = { /* tu config */ };
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);</pre>
+
+          <h4>7) Prueba rápida de conexión (opcional)</h4>
+          <pre class="code">console.log("Firebase listo ✅", app);
+console.log("Firestore listo ✅", db);</pre>
+
+          <div class="callout.danger">
+            <b>Si no funciona:</b> abre consola (F12). Revisa si cargaste <code>app.js</code> con <code>type="module"</code>
+            y si Firestore está habilitado / reglas en modo prueba.
+          </div>
+        </section>
+
+        <!-- Preguntas comprensión B -->
+        <div class="q">
+          <h3>🧠 Preguntas de comprensión — Versión B</h3>
+
+          <label>1) ¿Qué es Firestore y qué diferencia hay entre datos locales vs datos en la nube?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>2) ¿Qué significa “persistencia de datos” y cómo lo notas en esta práctica?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>3) ¿Para qué sirve <code>onSnapshot()</code>?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+          <div class="hint">Pista: tiempo real, escuchar cambios, actualizar interfaz.</div>
+
+          <label>4) ¿Qué es una colección y qué es un documento en Firestore? Da un ejemplo con <code>tasks</code>.</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>5) ¿Qué cambió en el HTML al pasar a Firebase y por qué?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <div class="btnrow">
+            <button class="ghost" onclick="alert('Tip: antes de entregar, confirma que al recargar la página tus tareas siguen ahí.')">✅ Tip de entrega</button>
+          </div>
+        </div>
+
+        <!-- CÓDIGOS B -->
+        <details>
+          <summary>📄 CAMBIO EXACTO (Versión B) — index.html</summary>
+          <pre class="code">&lt;!-- ✅ En tu index.html NO cambias nada más.
+Solo cambia la forma de cargar app.js: --&gt;
+
+&lt;!-- ANTES (local) --&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;
+
+&lt;!-- DESPUÉS (Firebase módulos) --&gt;
+&lt;script type="module" src="app.js"&gt;&lt;/script&gt;</pre>
+        </details>
+
+        <details>
+          <summary>⚙️ CÓDIGO (Versión B) — app.js completo (Firebase + Firestore)</summary>
+          <pre class="code">// app.js (VERSIÓN B - CON FIREBASE)
+
+// 1) Imports
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  onSnapshot,
+  deleteDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+// 2) Config (pega la tuya)
+const firebaseConfig = {
+  apiKey: "AIzaSyBlkXvnBIFiZqsoPSXxQgu9XqUIpGsY-lA",
+  authDomain: "listatareasfirebase-8cbd9.firebaseapp.com",
+  projectId: "listatareasfirebase-8cbd9",
+  storageBucket: "listatareasfirebase-8cbd9.firebasestorage.app",
+  messagingSenderId: "922914501408",
+  appId: "1:922914501408:web:f2ff35785da2d4493f1d45"
+};
+
+// 3) Init Firebase + Firestore
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// 4) DOM
+const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
+
+// 5) Colección
+const tasksCol = collection(db, "tasks");
+
+// 6) Agregar (Firestore)
+async function addTask() {
+  const text = taskInput.value.trim();
+  if (!text) return;
+
+  await addDoc(tasksCol, {
+    text: text,
+    createdAt: Date.now(),
+    // Reto: completed: false
+  });
+
+  taskInput.value = "";
+  taskInput.focus();
+}
+
+addBtn.addEventListener("click", addTask);
+taskInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") addTask();
+});
+
+// 7) Render + Eliminar (Firestore)
+function renderTask(docSnap) {
+  const li = document.createElement("li");
+
+  const span = document.createElement("span");
+  span.textContent = docSnap.data().text;
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "Eliminar";
+  delBtn.className = "delete-btn";
+  delBtn.addEventListener("click", async () => {
+    await deleteDoc(doc(db, "tasks", docSnap.id));
+  });
+
+  li.appendChild(span);
+  li.appendChild(delBtn);
+  taskList.appendChild(li);
+}
+
+// 8) Leer en tiempo real
+onSnapshot(tasksCol, (snapshot) => {
+  taskList.innerHTML = "";
+  snapshot.forEach((docSnap) => renderTask(docSnap));
+});</pre>
+        </details>
+
+        <details>
+          <summary>🎨 CÓDIGO (Versión B) — styles.css</summary>
+          <p class="mini">✅ No cambia. Usas el mismo CSS de la Versión A.</p>
+          <pre class="code">/* Usa EXACTAMENTE el mismo styles.css de la Versión A */</pre>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- ===================== CARD: CHECKLIST ===================== -->
+    <section class="card">
+      <div class="hd">
+        <h2>✅ Checklist de entrega</h2>
+        <span class="pill">Antes de enviar</span>
+      </div>
+      <div class="bd">
+        <div class="grid2">
+          <div>
+            <h3>Versión A (local)</h3>
+            <ul>
+              <li>Agrego tareas con botón y Enter.</li>
+              <li>Elimino tareas correctamente.</li>
+              <li>2 capturas: lista llena y eliminación.</li>
+              <li>Entrego carpeta con 3 archivos.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Versión B (Firebase)</h3>
+            <ul>
+              <li>Firestore habilitado y colección <code>tasks</code> visible en consola.</li>
+              <li>Las tareas permanecen al recargar (persistencia).</li>
+              <li>Eliminar borra también en Firestore.</li>
+              <li>HTML carga <code>app.js</code> con <code>type="module"</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Tip:</b> Si algo falla, abre consola (F12) y busca el mensaje de error. Eso acelera la solución.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FINAL QUESTIONS ===================== -->
+    <section class="card" id="preguntasFinales">
+      <div class="hd">
+        <h2>🧠 Preguntas finales (comparación)</h2>
+        <span class="pill">Cierre</span>
+      </div>
+      <div class="bd">
+        <div class="q">
+          <label>1) ¿Qué aprendiste primero con la versión sin Firebase que te ayudó a entender la versión con Firebase?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>2) ¿En qué casos reales usarías una base de datos como Firestore?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <label>3) ¿Qué ventaja tiene <code>onSnapshot()</code> para apps reales?</label>
+          <textarea placeholder="Respuesta..."></textarea>
+
+          <div class="btnrow">
+            <button class="ghost" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            <button class="ghost" onclick="alert('¡Listo! Asegúrate de entregar tus capturas y tu carpeta del proyecto.')">✅ Confirmar entrega</button>
+          </div>
+          <div class="hint">Nota: las respuestas no se guardan automáticamente. Copia a tu cuaderno digital o Classroom.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Material de consulta del alumno. Si tu docente pide evidencias en Google Classroom/Google Sites/GitHub, integra capturas y archivos según las indicaciones del curso.
+  </footer>
+
+  <script>
+    // Tabs (solo interfaz de consulta)
+    const tabLocal = document.getElementById('tab-local');
+    const tabFb = document.getElementById('tab-fb');
+    const panelLocal = document.getElementById('panel-local');
+    const panelFb = document.getElementById('panel-fb');
+
+    function show(which){
+      const local = which === 'local';
+      tabLocal.setAttribute('aria-selected', local ? 'true' : 'false');
+      tabFb.setAttribute('aria-selected', local ? 'false' : 'true');
+      panelLocal.classList.toggle('hide', !local);
+      panelFb.classList.toggle('hide', local);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    tabLocal.addEventListener('click', ()=>show('local'));
+    tabFb.addEventListener('click', ()=>show('fb'));
+  </script>
+</body>
+</html>
